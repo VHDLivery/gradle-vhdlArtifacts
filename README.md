@@ -88,7 +88,7 @@ To use the plugin, include it in your `build.gradle` file:
 
 ``` groovy
 plugins {
-  id 'io.github.vhdlivery.vhdlArtifacts' version "1.2.1"
+  id 'io.github.vhdlivery.vhdlArtifacts' version "1.2.2"
 }
 ```
 
@@ -165,7 +165,7 @@ Run the publishing task:
 
 ## Releasing this plugin
 
-The GitHub workflow builds and tests every push and pull request. Publishing a stable GitHub Release triggers a fresh build of the release commit and, after success, publishes this plugin to the Gradle Plugin Portal. The release tag (for example `v1.2.1`) must match `version` in `plugin/build.gradle.kts`; a mismatch stops publication. Tag pushes and manual workflow runs only build and test. Draft releases and prereleases do not publish to the Plugin Portal.
+The GitHub workflow builds and tests every push and pull request. Publishing a stable GitHub Release triggers a fresh build of the release commit and, after success, publishes this plugin to the Gradle Plugin Portal. The release tag (for example `v1.2.2`) must match `version` in `plugin/build.gradle.kts`; a mismatch stops publication. Tag pushes and manual workflow runs only build and test. Draft releases and prereleases do not publish to the Plugin Portal.
 
 Configure these GitHub repository secrets using the API credentials of a Plugin Portal account authorized to publish this plugin:
 
@@ -174,7 +174,7 @@ Configure these GitHub repository secrets using the API credentials of a Plugin 
 
 Generate the credentials in your [Gradle Plugin Portal profile](https://plugins.gradle.org/user/login). See the [Gradle publishing documentation](https://docs.gradle.org/current/userguide/publishing_gradle_plugins.html#account_setup).
 
-Commit and push the release changes first. In GitHub, open **Releases → Draft a new release**, select an existing matching tag or create `v1.2.1` on the release commit, and choose **Publish release**. Leave **Set as a pre-release** unchecked. You can save a draft first; only publishing the stable release starts the portal publication.
+Commit and push the release changes first. In GitHub, open **Releases → Draft a new release**, select an existing matching tag or create `v1.2.2` on the release commit, and choose **Publish release**. Leave **Set as a pre-release** unchecked. You can save a draft first; only publishing the stable release starts the portal publication.
 
 
 ## License
