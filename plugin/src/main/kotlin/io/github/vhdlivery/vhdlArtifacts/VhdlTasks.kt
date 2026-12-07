@@ -63,15 +63,22 @@ abstract class CheckVhdlRelease : DefaultTask() {
 
     @TaskAction
     fun check() {
-        // Snapshot publishing remains available; explicit releaseCheck always validates.
-        if (publishing.get() && !releaseVersion.get().endsWith("-RELEASE", ignoreCase = true)) return
+        // Prerelease publishing remains available; explicit releaseCheck always validates.
+        if (publishing.get() && !isStableVersion(releaseVersion.get())) return
         val errors = mutableListOf<String>()
-        if (!releaseVersion.get().endsWith("-RELEASE", ignoreCase = true)) {
-            errors.add("Project version must end with -RELEASE: ${releaseVersion.get()}")
+        if (!isStableVersion(releaseVersion.get())) {
+            errors.add("Project version is not stable: ${releaseVersion.get()}")
         }
-        modules.get().distinct().filterNot { it.endsWith("-RELEASE", ignoreCase = true) }
-            .forEach { errors.add("Dependency version must end with -RELEASE: $it") }
+        modules.get().distinct().filterNot { isStableVersion(it.substringAfterLast(':')) }
+            .forEach { errors.add("Dependency version is not stable: $it") }
         if (errors.isNotEmpty()) throw GradleException(errors.joinToString("\n"))
         logger.lifecycle("Project and dependency versions passed the release check.")
     }
+}
+
+private fun isStableVersion(version: String): Boolean {
+    val base = if (version.endsWith("-RELEASE", ignoreCase = true)) {
+        version.dropLast("-RELEASE".length)
+    } else version
+    return base.isNotBlank() && '-' !in base
 }

@@ -25,9 +25,9 @@ and publishing mechanisms tailored for VHDL projects.
     - A `readme.md` or `README.md` file.
 
 - **Release Check**:
-  - Checks whether every resolved dependency, including transitive RTL dependencies, ends with `-RELEASE`.
-  - Checks whether the version of the current project ends with `-RELEASE`.
-  - Publishing a `-RELEASE` version automatically runs the checks. Snapshot publishing remains available.
+  - Requires every resolved dependency, including transitive RTL dependencies, to be stable.
+  - Requires a stable project version: no hyphen, or a single legacy `-RELEASE` suffix (case-insensitive). Additional hyphenated qualifiers such as `-dev.1`, `-rc.1`, or `-SNAPSHOT` are unstable, even if followed by `-RELEASE`.
+  - `checkVhdlPublication` automatically requires stable dependencies when publishing a stable project version. Prerelease projects may still publish with prerelease dependencies. Both checks always check for dependency version conflicts.
 
 - **Maven Publishing**:
   - Automates the publication of the source distribution ZIP with transitive dependency information included in the POM file.
