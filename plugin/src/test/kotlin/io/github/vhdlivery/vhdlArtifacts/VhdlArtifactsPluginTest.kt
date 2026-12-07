@@ -113,6 +113,52 @@ class VhdlArtifactsPluginTest {
         assertFalse(root.resolve("published/example/consumer").exists())
     }
 
+    @Test fun `plain and legacy versions pass release check together`() {
+        artifact("child-with-hyphen", "1.0.0")
+        artifact("parent", "2.0.0-RELEASE", dependencies = dependency("child-with-hyphen", "1.0.0"))
+        project("rtl 'example:parent:2.0.0-RELEASE'", version = "3.0.0")
+        runner("releaseCheck").build()
+        assertTrue(runner("releaseCheck").build().output.contains("Reusing configuration cache"))
+        project("rtl 'example:parent:2.0.0-RELEASE'", version = "3.0.0-RELEASE")
+        runner("releaseCheck").build()
+    }
+
+    @Test fun `plain stable publication rejects transitive prerelease dependency`() {
+        artifact("child", "1.0.0-dev.1")
+        artifact("parent", "2.0.0", dependencies = dependency("child", "1.0.0-dev.1"))
+        project("rtl 'example:parent:2.0.0'", version = "3.0.0")
+        val result = runner("publish").buildAndFail()
+        assertTrue(result.output.contains("example:child:1.0.0-dev.1"))
+        assertFalse(root.resolve("published/example/consumer").exists())
+    }
+
+    @Test fun `plain stable publication rejects simulation prerelease dependency`() {
+        artifact("child", "1.0.0-rc.1")
+        project("sim 'example:child:1.0.0-rc.1'", version = "3.0.0")
+        val result = runner("checkVhdlPublication").buildAndFail()
+        assertTrue(result.output.contains("example:child:1.0.0-rc.1"))
+    }
+
+    @Test fun `plain stable publication succeeds with stable dependencies`() {
+        artifact("child", "1.0.0")
+        project("rtl 'example:child:1.0.0'", version = "2.0.0")
+        root.resolve("src").mkdirs()
+        root.resolve("src/module.vhd").writeText("-- module")
+        runner("publish").build()
+        assertTrue(root.resolve("published/example/consumer/2.0.0/consumer-2.0.0-src.zip").isFile)
+    }
+
+    @Test fun `prerelease projects allow prerelease dependencies only for publication`() {
+        artifact("child", "1.0.0-dev.1")
+        for (version in listOf("2.0.0-dev.1", "2.0.0-rc.1", "2.0.0-dev.1-RELEASE")) {
+            project("rtl 'example:child:1.0.0-dev.1'", version = version)
+            runner("checkVhdlPublication").build()
+            val result = runner("releaseCheck").buildAndFail()
+            assertTrue(result.output.contains("Project version is not stable: $version"))
+            assertTrue(result.output.contains("example:child:1.0.0-dev.1"))
+        }
+    }
+
     @Test fun `snapshot publication remains available`() {
         project(version = "1.0-SNAPSHOT")
         root.resolve("src").mkdirs()

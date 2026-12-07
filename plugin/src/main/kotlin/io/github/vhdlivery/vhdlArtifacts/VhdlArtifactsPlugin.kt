@@ -61,13 +61,14 @@ class VhdlArtifactsPlugin : Plugin<Project> {
         val releaseVersion = project.provider { project.version.toString() }
         project.tasks.register("releaseCheck", CheckVhdlRelease::class.java) {
             it.group = "VHDL Artifacts Plugin"
-            it.description = "Require release versions for the project and all resolved dependencies"
+            it.description = "Require stable versions for the project and all resolved dependencies"
             it.releaseVersion.set(releaseVersion)
             it.modules.set(modules)
             it.publishing.set(false)
             it.dependsOn(conflicts)
         }
         val publicationCheck = project.tasks.register("checkVhdlPublication", CheckVhdlRelease::class.java) {
+            it.description = "Require stable dependencies when publishing a stable project version"
             it.releaseVersion.set(releaseVersion)
             it.modules.set(modules)
             it.publishing.set(true)
